@@ -3,9 +3,7 @@
 [![CUDA Toolkit](https://img.shields.io/badge/CUDA-13.4%20(V13.4.92)-76B900?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
 [![GPU](https://img.shields.io/badge/GPU-NVIDIA%20GeForce%20RTX%205060%20Ti-76B900)](https://www.nvidia.com)
 [![Architecture](https://img.shields.io/badge/Target-compute__120%20%2F%20sm__120-blue)](https://docs.nvidia.com/cuda/cuda-compiler-driver-nvcc/index.html)
-[![Verification](https://img.shields.io/badge/Verification-PASSED-brightgreen)](#8-correctness-verification-and-experimental-results)
-
-> **Attribution:** Original implementation and repository by [Vikitha22](https://github.com/Vikitha22/ParallelPrefixSum_CUDA). Documentation and performance charts have been verified and aligned against the official experiment report (`CUDA_Parallel_Prefix_Sum_Experiment_Report.docx`).
+[![Verification](https://img.shields.io/badge/Verification-PASSED-brightgreen)](#8-correctness-verification-and-results-comparison)
 
 ---
 
@@ -113,22 +111,18 @@ nvcc -O2 -gencode=arch=compute_120,code=sm_120 source_file.cu -o program.exe
 
 ```text
 ParallelPrefixSum_CUDA/
-│
-├── parallel_scan.cu                    # Hillis-Steele inclusive scan (8 elements)
-├── blelloch_scan.cu                    # Blelloch exclusive scan (8 elements)
-├── large_scan.cu                       # Multi-block Blelloch exclusive scan with timing (N = 1,048,576)
-├── hillis_steele_large.cu              # Multi-block Hillis-Steele exclusive scan with timing (N = 1,048,576)
-├── block_size_test.cu                  # Blelloch scan block-size performance test (N = 65,536)
-│
-├── run_experiments_for_screenshots.bat # Batch execution & screenshot capture script
-├── README.md                           # Experiment documentation and verified results
-├── .gitignore                          # Build artifacts & binary exclusions
-│
-├── graphs/                             # Verified result comparison charts matching the report
-│   ├── large_scan_comparison.png       # Large-array CPU vs GPU time & speedup comparison
-│   └── block_size_comparison.png       # Block-size CPU vs GPU time & speedup comparison
-│
-└── Screenshots/                        # Original preserved terminal screenshots & architecture diagram
+├── .gitignore
+├── README.md
+├── blelloch_scan.cu
+├── block_size_test.cu
+├── hillis_steele_large.cu
+├── large_scan.cu
+├── parallel_scan.cu
+├── run_experiments_for_screenshots.bat
+├── graphs/
+│   ├── block_size_comparison.png
+│   └── large_scan_comparison.png
+└── Screenshots/
     ├── 01_cuda_environment.png
     ├── 02_hillis_steele_inclusive.png
     ├── 03_blelloch_exclusive.png
@@ -138,10 +132,10 @@ ParallelPrefixSum_CUDA/
     ├── 07_block_size_256.png
     ├── 08_block_size_512.png
     ├── 09_block_size_1024.png
-    ├── 12_block_size_comparison.png    # Preserved original chart asset
-    ├── block_size_comparison.png       # Preserved original chart asset
-    ├── large_scan_comparison.png       # Preserved original chart asset
-    └── three_stage_architecture.png    # Three-stage hierarchical scan schematic
+    ├── 12_block_size_comparison.png
+    ├── block_size_comparison.png
+    ├── large_scan_comparison.png
+    └── three_stage_architecture.png
 ```
 
 ---
@@ -154,14 +148,14 @@ Both large-array programs (`large_scan.cu`, `hillis_steele_large.cu`) and the bl
 - **CPU Reference & Timing:** Computed sequentially with `std::partial_sum` and timed with `std::chrono::high_resolution_clock`, averaged over **20 repetitions**.
 - **GPU Timing:** Measured using CUDA events (`cudaEventRecord` / `cudaEventElapsedTime`) averaged over **20 repetitions** after **1 warm-up execution**.
 - **Scope of GPU Timer:** Measures the complete three-kernel GPU scan pipeline (`runGpuScan`) and **excludes** device memory allocation (`cudaMalloc`) and host/device memory transfers (`cudaMemcpy`).
-- **Speedup Definition:** $\text{Speedup} = \frac{\text{CPU average time}}{\text{GPU average time}}$. Values $> 1$ indicate GPU was faster than CPU; values $< 1$ indicate CPU was faster than GPU.
+- **Speedup Definition:** $\text{Speedup} = \frac{\text{CPU average time}}{\text{GPU average time}}$. Values above `1x` mean the GPU was faster than the CPU; values below `1x` mean the CPU was faster than the GPU.
 - **Correctness Verification:** Every element of the GPU output array is compared against the CPU reference array.
 
 ---
 
-## 8. Correctness Verification and Experimental Results
+## 8. Correctness Verification and Results Comparison
 
-> **Authoritative Results Note:** All tables and graphs below strictly follow the recorded measurements in `CUDA_Parallel_Prefix_Sum_Experiment_Report.docx`. The preserved terminal screenshots in `Screenshots/` (`04_large_blelloch_output.png`, `05_large_hillis_steele.png`, and `06_block_size_128.png`–`09_block_size_1024.png`) were captured from a separate execution run and therefore display slightly different timing and speedup measurements due to normal run-to-run variance; they are preserved completely unmodified as original capture artifacts.
+> **Note on Preserved Screenshots:** All tables and graphs below present the recorded measurements from the experiment report. The preserved terminal screenshots in `Screenshots/` (`04_large_blelloch_output.png`, `05_large_hillis_steele.png`, and `06_block_size_128.png`–`09_block_size_1024.png`) were captured from a separate execution run and therefore show slightly different timing and speedup values due to normal run-to-run variance; they are preserved unmodified.
 
 ### 8.1. Small-Array Verification (8 Elements)
 
@@ -170,71 +164,56 @@ Both large-array programs (`large_scan.cu`, `hillis_steele_large.cu`) and the bl
 | `parallel_scan.cu` | Hillis-Steele | Inclusive | `3 1 7 0 4 1 6 3` | `3 4 11 11 15 16 22 25` | `3 4 11 11 15 16 22 25` | **PASSED** |
 | `blelloch_scan.cu` | Blelloch | Exclusive | `3 1 7 0 4 1 6 3` | `0 3 4 11 11 15 16 22` | `0 3 4 11 11 15 16 22` | **PASSED** |
 
-### 8.2. Large-Array Performance Comparison ($N = 1,048,576$)
+### 8.2. Large Array Performance (N = 1,048,576)
 
-Both multi-block exclusive scan implementations were evaluated on `1,048,576` elements ($2^{20}$) with `1,024` threads per block, `1,024` blocks, and `20` timing repetitions. Both produced identical verified outputs (first 10 elements: `0 1 3 6 10 15 16 18 21 25`; last element: `3145725`).
+Both multi-block exclusive scan implementations were tested on `1,048,576` elements ($2^{20}$) with `1,024` threads per block, `1,024` blocks, and `20` timing repetitions. Both passed verification (`Verification: PASSED`), producing first 10 elements `0 1 3 6 10 15 16 18 21 25` and last element `3145725`.
 
-| Measurement | Hillis-Steele Exclusive (`hillis_steele_large.cu`) | Blelloch Exclusive (`large_scan.cu`) |
-|:---|:---:|:---:|
-| **Array size** | 1,048,576 | 1,048,576 |
-| **Block size** | 1,024 | 1,024 |
-| **Number of blocks** | 1,024 | 1,024 |
-| **CPU average time** | 0.239605 ms | 0.244265 ms |
-| **GPU average time** | **0.078136 ms** | 0.087019 ms |
-| **GPU speedup** | **3.066512×** | 2.807024× |
-| **Verification** | **PASSED** | **PASSED** |
+| Algorithm | CPU Time (ms) | GPU Time (ms) | Speedup |
+|---|---:|---:|---:|
+| Hillis-Steele | 0.239605 | 0.078136 | 3.066512x |
+| Blelloch | 0.244265 | 0.087019 | 2.807024x |
 
-- **Key Observation:** In this measured run, **Hillis-Steele** achieved a lower GPU execution time (`0.078136 ms`, `3.066512×` speedup) than **Blelloch** (`0.087019 ms`, `2.807024×` speedup). Both GPU implementations were faster than the CPU reference.
+![Large Array Performance Comparison](graphs/large_scan_comparison.png)
 
-### 8.3. Block-Size Experiment ($N = 65,536$, Multi-Block Blelloch Exclusive Scan)
+- **CPU Time vs. GPU Time:** For `1,048,576` elements, both GPU implementations took substantially less time than the sequential CPU scan (`0.078136 ms` vs. `0.239605 ms` for Hillis-Steele; `0.087019 ms` vs. `0.244265 ms` for Blelloch). Hillis-Steele achieved the lower measured GPU time in this test.
+- **What Speedup Means:** Speedup is `CPU Time / GPU Time`, showing how many times faster the GPU ran compared to the CPU. Here, both speedups are above `1x` (`3.066512x` and `2.807024x`), meaning the GPU was faster than the CPU in both runs. (A speedup below `1x` would indicate the CPU was faster.)
 
-`block_size_test.cu` evaluated the three-stage Blelloch exclusive scan on `65,536` elements ($2^{16}$) across four block sizes (`128`, `256`, `512`, `1024`) over `20` timing repetitions.
+### 8.3. Block Size Comparison (N = 65,536)
 
-| Block Size | Number of Blocks | CPU Avg (ms) | GPU Avg (ms) | Speedup (CPU / GPU) | Verification | Note |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---|
-| **128** | 512 | 0.014290 | 0.023256 | 0.614465× | **PASSED** | CPU faster than GPU |
-| **256** | 256 | 0.014285 | 0.023486 | 0.608224× | **PASSED** | CPU faster than GPU |
-| **512** | 128 | 0.014320 | **0.021187** | **0.675880×** | **PASSED** | Lowest measured GPU time in this test |
-| **1024** | 64 | 0.014290 | 0.062128 | 0.230009× | **PASSED** | Highest measured GPU time in this test |
+`block_size_test.cu` evaluated the three-stage Blelloch exclusive scan on `65,536` elements ($2^{16}$) across four block sizes (`128`, `256`, `512`, and `1024`) over `20` timing repetitions (`512`, `256`, `128`, and `64` blocks respectively). All four configurations passed verification (`Verification: PASSED`).
 
-- **Key Observations:**
-  - All four configurations passed verification.
-  - **CPU execution was faster than GPU execution for all four configurations** (`speedup < 1.0×` in every case).
-  - **Block size `512`** achieved the lowest measured GPU execution time (`0.021187 ms`).
-  - **Block size `1024`** was the slowest GPU configuration in this test (`0.062128 ms`).
+| Block Size | CPU Time (ms) | GPU Time (ms) | Speedup |
+|---|---:|---:|---:|
+| 128 | 0.014290 | 0.023256 | 0.614465x |
+| 256 | 0.014285 | 0.023486 | 0.608224x |
+| 512 | 0.014320 | 0.021187 | 0.675880x |
+| 1024 | 0.014290 | 0.062128 | 0.230009x |
+
+![Block Size Performance Comparison](graphs/block_size_comparison.png)
+
+- **CPU Time vs. GPU Time:** For `65,536` elements, the CPU finished in `0.014285 ms`–`0.014320 ms`, whereas all four GPU block-size configurations took longer (`0.021187 ms`–`0.062128 ms`). Block size `512` had the lowest measured GPU time (`0.021187 ms`), and block size `1024` had the highest (`0.062128 ms`).
+- **What Speedup Means:** Because speedup is `CPU Time / GPU Time`, any speedup below `1x` means the CPU was faster than the GPU in that test. All four configurations here (`0.614465x`, `0.608224x`, `0.675880x`, and `0.230009x`) are below `1x`, confirming that **CPU execution was faster than GPU execution for all four block sizes** at this smaller array size.
 
 ---
 
-## 9. Result Comparison Graphs
-
-### 9.1. Large-Array Exclusive Scan Comparison ($N = 1,048,576$)
-
-![Large-Array Exclusive Scan Performance Comparison](graphs/large_scan_comparison.png)
-
-### 9.2. Block-Size Experiment Comparison ($N = 65,536$)
-
-![Block-Size Performance Comparison](graphs/block_size_comparison.png)
-
----
-
-## 10. Analysis and Observations
+## 9. Analysis and Observations
 
 1. **Theoretical Complexity vs. Measured Execution Time:**
    - Theoretically, Blelloch performs $O(N)$ total work while Hillis-Steele performs $O(N \log N)$ total work, making Blelloch work-efficient in asymptotic terms.
-   - However, in the recorded 1,048,576-element measurement on the NVIDIA GeForce RTX 5060 Ti, **Hillis-Steele (`0.078136 ms`) ran faster on the GPU than Blelloch (`0.087019 ms`)**. This is an experimental observation for these specific implementations, input size, and hardware; it does not change the theoretical $O(N)$ vs. $O(N \log N)$ work-complexity difference.
+   - However, in the recorded `1,048,576`-element measurement on the NVIDIA GeForce RTX 5060 Ti, **Hillis-Steele (`0.078136 ms`) ran faster on the GPU than Blelloch (`0.087019 ms`)**. This is an experimental observation for these specific implementations, input size, and hardware; it does not change the theoretical $O(N)$ vs. $O(N \log N)$ work-complexity difference.
    - Shared-memory bank conflicts can reduce performance when threads access different addresses mapping to the same memory bank, and padding or access-pattern changes can help where bank conflicts occur. No separate bank-conflict measurement was recorded in this experiment.
 
 2. **Why Large-Array Results Differ from Block-Size Experiment Results:**
-   - At **$N = 1,048,576$**, the workload is large enough that parallel GPU execution amortizes kernel launch and multi-kernel coordination overhead, yielding GPU speedups of `3.066512×` (Hillis-Steele) and `2.807024×` (Blelloch) over the sequential CPU reference.
+   - At **$N = 1,048,576$**, the workload is large enough that parallel GPU execution amortizes kernel launch and multi-kernel coordination overhead, yielding GPU speedups of `3.066512x` (Hillis-Steele) and `2.807024x` (Blelloch) over the sequential CPU reference.
    - At **$N = 65,536$**, the sequential CPU scan completes in roughly `0.0143 ms`, and the GPU takes `0.021187–0.062128 ms` even though `cudaMalloc` and `cudaMemcpy` are excluded from the GPU timer. For small workloads, GPU kernel launch and three-stage synchronization/coordination overhead can be significant relative to the total computation.
 
 3. **Non-Monotonic Block-Size Behavior:**
-   - In the 65,536-element Blelloch test, GPU execution time did not decrease or increase monotonically with block size: `512` threads/block yielded the lowest measured GPU time (`0.021187 ms`), while `1024` threads/block yielded the highest (`0.062128 ms`).
+   - In the `65,536`-element Blelloch test, GPU execution time did not change monotonically with block size: `512` threads/block yielded the lowest measured GPU time (`0.021187 ms`), while `1024` threads/block yielded the highest (`0.062128 ms`).
    - These measurements apply strictly to this implementation, input size (`65,536`), GPU (`RTX 5060 Ti`), and test run; they do not establish that a single block size is universally optimal across all workloads or architectures.
 
 ---
 
-## 11. Applications of Parallel Scan
+## 10. Applications of Parallel Scan
 
 - **Stream compaction:** Calculating output positions for elements that satisfy a predicate.
 - **Sorting:** Supporting parallel radix-sort operations by computing destination positions.
@@ -243,7 +222,7 @@ Both multi-block exclusive scan implementations were evaluated on `1,048,576` el
 
 ---
 
-## 12. Compilation and Execution
+## 11. Compilation and Execution
 
 Initialize the 64-bit MSVC environment in Windows Command Prompt and compile using the architecture option from the report:
 
@@ -261,6 +240,6 @@ Or run `run_experiments_for_screenshots.bat` to execute all programs interactive
 
 ---
 
-## 13. Conclusion
+## 12. Conclusion
 
-The experiment implemented Hillis-Steele inclusive scan, Blelloch exclusive scan, and three-stage multi-block versions for large arrays in CUDA, verified all outputs against `std::partial_sum` CPU references (`Verification: PASSED`), and benchmarked CPU vs. GPU execution times with CUDA events over 20 repetitions. On `1,048,576` elements, both GPU implementations outperformed the CPU (`3.066512×` for Hillis-Steele vs. `2.807024×` for Blelloch), whereas on `65,536` elements the CPU outperformed all tested Blelloch block sizes (`128`, `256`, `512`, `1024`), highlighting the interplay of algorithm behavior, workload size, and block configuration in CUDA programming.
+The experiment implemented Hillis-Steele inclusive scan, Blelloch exclusive scan, and three-stage multi-block versions for large arrays in CUDA, verified all outputs against `std::partial_sum` CPU references (`Verification: PASSED`), and benchmarked CPU vs. GPU execution times with CUDA events over 20 repetitions. On `1,048,576` elements, both GPU implementations outperformed the CPU (`3.066512x` for Hillis-Steele vs. `2.807024x` for Blelloch), whereas on `65,536` elements the CPU outperformed all tested Blelloch block sizes (`128`, `256`, `512`, `1024`), highlighting the interplay of algorithm behavior, workload size, and block configuration in CUDA programming.
