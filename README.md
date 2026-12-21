@@ -21,5 +21,6 @@
 | [`Experiment_5/`](./Experiment_5) | **Experiment 5:** Neural Network Layers in CUDA | CUDA, C++, Python | Matrix multiplication + bias, ReLU & Sigmoid kernels, CPU vs GPU forward pass benchmark |
 | [`Experiment_6/`](./Experiment_6) | **Experiment 6:** CUDA Memory Coalescing & Matrix Operations | CUDA, C++ | Uncoalesced vs coalesced shared-memory tiled transpose (4096×4096) & naive matmul (1024×1024) |
 | [`Experiment_7/`](./Experiment_7) | **Experiment 7:** GPU Profiling, Utilization & Stream Overlap | PyTorch, CUDA, Python | Pinned memory, double-buffered multi-stream overlap, `torch.profiler` trace & `nvidia-smi` analysis |
+| [`Experiment_8/`](./Experiment_8) | **Experiment 8:** Mixed Precision Model Training | PyTorch, AMP, Python | FP32 vs Automatic Mixed Precision (AMP) CNN training on MNIST across batch sizes 32–256 |
 | [`Team_Assignment/`](./Team_Assignment) | **Team Assignment:** Parallel Vector Multiplication | OpenMP, C, Python | Scalability and vector operation acceleration |
 | [`PGC_Course_Project/`](./PGC_Course_Project) | **Course Project:** CUDA Embedding-Bag and Irregular Memory-Access Optimization | CUDA, C++, PowerShell, Python | CPU reference vs Naive CUDA vs Warp CUDA (coalesced access), 32-config benchmark & analysis |
