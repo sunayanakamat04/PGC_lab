@@ -19,5 +19,6 @@
 | [`Experiment_3/`](./Experiment_3) | **Experiment 3:** Analyze Synchronization Mechanisms in Parallel Programs | OpenMP, POSIX Semaphores, C | Race conditions, critical sections, atomics, barriers, binary semaphores, 1-8 thread benchmark |
 | [`Experiment_4/`](./Experiment_4) | **Experiment 4:** Analyze Cache Coherence (MSI, MESI, MOESI) & NUMA Performance | OpenMP, numactl, Python, C | Snooping protocols simulator, false sharing ping-pong analysis, 512MB memory sweep |
 | [`Experiment_5/`](./Experiment_5) | **Experiment 5:** Neural Network Layers in CUDA | CUDA, C++, Python | Matrix multiplication + bias, ReLU & Sigmoid kernels, CPU vs GPU forward pass benchmark |
+| [`Experiment_6/`](./Experiment_6) | **Experiment 6:** CUDA Memory Coalescing & Matrix Operations | CUDA, C++ | Uncoalesced vs coalesced shared-memory tiled transpose (4096×4096) & naive matmul (1024×1024) |
 | [`Team_Assignment/`](./Team_Assignment) | **Team Assignment:** Parallel Vector Multiplication | OpenMP, C, Python | Scalability and vector operation acceleration |
 | [`PGC_Course_Project/`](./PGC_Course_Project) | **Course Project:** CUDA Embedding-Bag and Irregular Memory-Access Optimization | CUDA, C++, PowerShell, Python | CPU reference vs Naive CUDA vs Warp CUDA (coalesced access), 32-config benchmark & analysis |
