@@ -8,6 +8,16 @@
 
 ---
 
+## 1. Objectives
+
+1. To implement the Embedding-Bag operation using SUM and MEAN.
+2. To implement CPU, Naive CUDA and Warp CUDA versions.
+3. To improve GPU performance using memory coalescing.
+4. To compare the speed and correctness of all three implementations.
+5. To develop an interactive dashboard to visualize performance results.
+
+---
+
 ## 2. Summary
 
 This project implements and benchmarks the **Embedding-Bag** operation (`SUM` and `MEAN`) on CPU and GPU using CUDA. It compares a single-threaded C++ CPU reference (`cpu_embedding_bag`), a naive CUDA kernel (`embag_naive`) that assigns one thread per bag, and an optimized CUDA kernel (`embag_warp`) that assigns one warp (32 threads) per bag for coalesced memory access. Across 32 benchmark configurations covering 4 table sizes, 2 index patterns (`random`, `local`), 2 bag-length distributions (`uniform`, `variable`), and 2 reduction modes (`sum`, `mean`), all 32 runs pass correctness checks against the CPU reference. Assigning one warp per bag yields a **14.94x to 23.57x** speedup over the naive CUDA kernel and **18.87x to 98.49x** over the single-threaded CPU baseline, whereas the naive kernel becomes slower than the CPU at the largest size (`0.87x to 0.97x`).
